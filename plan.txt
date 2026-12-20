@@ -1,0 +1,27 @@
+# =============================================================================
+#  PLAN DE PLACEMENT  -  modifiable depuis l onglet Gestion de la page
+# =============================================================================
+#
+#  Une ligne par reglage : nom = valeur. Les lignes commencant par # sont
+#  ignorees. Les montants sont en euros, sans espace ni symbole.
+#
+#  Base de la repartition : livrets + compte-titres (obligations, actions,
+#  especes en attente). Les comptes courants n y entrent pas.
+
+# Part de la poche securite, en pourcentage (le reste va aux actions)
+cible_securite = 65
+
+# Montants prevus a l achat
+prevu C3M  = 276144
+prevu IWDA = 169864
+
+# Nombre de versements prevus pour etaler l achat des actions
+versements IWDA = 6
+
+# Comptes courants, non suivis : montant indicatif, pour information
+depots_bancaires = 90000
+
+# Taux des livrets : date d effet puis taux annuel en %, separes par +
+# Ajouter le nouveau taux a chaque revision (1er fevrier, 1er aout).
+taux LIVRET-A = 2026-01-01 1.70 + 2026-02-01 1.50 + 2026-08-01 1.70
+taux LDDS     = 2026-01-01 1.70 + 2026-02-01 1.50 + 2026-08-01 1.70
