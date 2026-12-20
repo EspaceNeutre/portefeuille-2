@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Placements">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Placements</title>
+<style>
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:-apple-system,sans-serif; background:#0c0c0e; color:#fff; min-height:100vh;
+         padding:env(safe-area-inset-top) 12px 24px; }
+  h1 { font-size:15px; color:#8e8e93; text-align:center; margin:10px 0 2px; }
+  .section { font-size:11px; color:#636366; text-transform:uppercase; letter-spacing:.5px; margin:18px 4px 2px; }
+  .up { color:#30d158; } .down { color:#ff453a; } .muted { color:#8e8e93; }
+  .tabs { display:flex; gap:6px; background:#1c1c1e; border-radius:12px; padding:4px; margin:10px 0 4px; }
+  .tabs button { flex:1; background:none; border:none; color:#8e8e93; font-size:14px; font-weight:600;
+                 padding:8px 0; border-radius:9px; font-family:inherit; }
+  .tabs button.on { background:#2c2c2e; color:#fff; }
+
+  .synth { background:linear-gradient(135deg,#0e3a2f,#0a2a45); border-radius:16px; padding:14px 16px; margin-top:10px; }
+  .synth .lbl { font-size:13px; color:#bfe9d6; }
+  .synth .big { font-size:28px; font-weight:800; margin-top:2px; }
+  .synth .meta { font-size:12px; color:#cfe6ff; margin-top:4px; line-height:1.5; }
+
+  .card { background:#1c1c1e; border-radius:14px; padding:12px 14px; margin-top:8px; }
+  .card h2 { font-size:14px; font-weight:700; color:#e5e5ea; margin:0 0 4px; }
+  .card p.hint { font-size:12px; color:#8e8e93; line-height:1.5; margin:0 0 8px; }
+  .ln { display:flex; justify-content:space-between; gap:10px; font-size:13px; color:#c7c7cc; margin-top:5px; }
+  .ln b { color:#fff; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .ln .l { min-width:0; }
+  .small { font-size:11px; color:#8e8e93; line-height:1.5; margin-top:6px; }
+
+  .bar { height:14px; border-radius:7px; background:#2c2c2e; overflow:hidden; margin:10px 0 4px; position:relative; display:flex; }
+  .bar .s { background:#30a46c; height:100%; }
+  .bar .c { background:#bf5af2; height:100%; }
+  .bar .tgt { position:absolute; top:-3px; bottom:-3px; width:2px; background:#fff; }
+  .prog { height:8px; border-radius:4px; background:#2c2c2e; overflow:hidden; margin-top:6px; }
+  .prog div { height:100%; background:#0a84ff; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+
+  .row { background:#1c1c1e; border-radius:12px; padding:10px 12px; margin-top:7px; }
+  .row .top { display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
+  .row .nm { font-size:14px; font-weight:600; color:#e5e5ea; }
+  .row .val { font-size:16px; font-weight:700; white-space:nowrap; }
+  .row .sub { font-size:11px; color:#8e8e93; margin-top:4px; line-height:1.5; }
+
+  .chart { background:#1c1c1e; border-radius:14px; padding:10px 8px 6px; margin-top:8px; }
+  .chart svg { width:100%; height:190px; display:block; touch-action:none; }
+  .readout { text-align:center; font-size:12px; color:#8e8e93; min-height:34px; }
+  .readout .v { font-size:16px; font-weight:800; color:#fff; }
+
+  .jr { display:flex; justify-content:space-between; gap:10px; font-size:12px; color:#c7c7cc;
+        padding:6px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+  .jr:last-child { border-bottom:none; }
+  .jr .d { color:#8e8e93; white-space:nowrap; }
+  .jr .t { flex:1; min-width:0; }
+  .jr .m { white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+  .refresh { display:block; margin:16px auto 0; background:#2c2c2e; color:#0a84ff; border:none; border-radius:10px;
+             padding:8px 16px; font-size:14px; font-weight:600; font-family:inherit; }
+  .maj { text-align:center; font-size:11px; color:#8e8e93; margin:8px 4px 0; }
+  .maj.ko { color:#ff9f0a; }
+  .alerte { background:#3a2410; border:1px solid #ff9f0a; color:#ffd479; border-radius:12px;
+            padding:10px 12px; margin:10px 0 0; font-size:13px; line-height:1.45; }
+
+  .fld { margin-top:10px; }
+  .fld label { display:block; font-size:11px; color:#8e8e93; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
+  .fld input, .fld select, .fld textarea {
+      width:100%; background:#0c0c0e; color:#fff; border:1px solid #3a3a3c; border-radius:10px;
+      padding:11px 12px; font-size:16px; font-family:inherit; -webkit-appearance:none; }
+  .fld textarea { font-family:ui-monospace,Menlo,monospace; font-size:12px; line-height:1.5; min-height:260px;
+                  white-space:pre; overflow-x:auto; }
+  .btn { display:block; width:100%; border:none; border-radius:11px; padding:12px; font-size:15px; font-weight:700;
+         font-family:inherit; margin-top:10px; }
+  .btn.primary { background:#0a84ff; color:#fff; }
+  .btn.ghost { background:#2c2c2e; color:#0a84ff; }
+  .btn.danger { background:#2c2c2e; color:#ff453a; }
+  .btn:disabled { opacity:.4; }
+  .apercu { background:#0c0c0e; border:1px solid #3a3a3c; border-radius:10px; padding:9px 11px; margin-top:10px;
+            font-size:13px; color:#e5e5ea; line-height:1.5; }
+  .apercu code { font-family:ui-monospace,Menlo,monospace; font-size:12px; color:#8e8e93; }
+  .flash { font-size:12px; color:#30d158; margin-top:8px; min-height:16px; line-height:1.45; }
+  .flash.ko { color:#ff453a; }
+  details summary { font-size:14px; font-weight:700; color:#e5e5ea; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<h1>Placements de Maman</h1>
+<div class="tabs">
+  <button id="tabSituation" class="on" onclick="showTab('situation')">Situation</button>
+  <button id="tabGestion" onclick="showTab('gestion')">Gestion</button>
+</div>
+
+<!-- ============================== SITUATION ============================== -->
+<div id="vueSituation">
+  <div id="alertes"></div>
+  <div class="synth" id="synth"><div class="lbl">Chargement…</div></div>
+
+  <div class="section">Répartition</div>
+  <div class="card" id="repartition"></div>
+
+  <div class="section">Mise en place du plan</div>
+  <div class="card" id="plan"></div>
+
+  <div class="section">Supports</div>
+  <div id="lignes"></div>
+
+  <div class="section">Évolution</div>
+  <div class="chart">
+    <div class="readout" id="readout">Touchez la courbe pour lire une valeur</div>
+    <svg id="courbe" viewBox="0 0 360 190" preserveAspectRatio="none"></svg>
+    <div class="small" style="text-align:center">
+      <span class="dot" style="background:#64d2ff"></span>Valeur
+      <span class="dot" style="background:#8e8e93;margin-left:12px"></span>Sommes apportées
+    </div>
+  </div>
+
+  <div class="section">Derniers mouvements</div>
+  <div class="card" id="journal"></div>
+
+  <button class="refresh" onclick="toutCharger()">Actualiser</button>
+  <div class="maj" id="maj"></div>
+</div>
+
+<!-- =============================== GESTION =============================== -->
+<div id="vueGestion" style="display:none">
+
+  <div class="card">
+    <h2>Enregistrer une opération</h2>
+    <p class="hint">L'opération est ajoutée au journal du dépôt. Il faut un jeton GitHub enregistré sur cet appareil (plus bas).</p>
+    <div class="fld">
+      <label for="gOp">Opération</label>
+      <select id="gOp" onchange="majFormulaire()">
+        <option value="achat">Achat de titres</option>
+        <option value="vente">Vente de titres</option>
+        <option value="virIn">Virement vers le compte-titres</option>
+        <option value="virOut">Virement depuis le compte-titres</option>
+        <option value="livIn">Versement sur un livret</option>
+        <option value="livOut">Retrait d'un livret</option>
+        <option value="livInt">Intérêts crédités sur un livret</option>
+      </select>
+    </div>
+    <div class="fld" id="blocSupport">
+      <label for="gSupport">Support</label>
+      <select id="gSupport" onchange="majApercu()"></select>
+    </div>
+    <div class="fld">
+      <label for="gDate">Date</label>
+      <input id="gDate" type="date" onchange="majApercu()">
+    </div>
+    <div class="fld">
+      <label for="gQte" id="gQteLbl">Nombre de parts</label>
+      <input id="gQte" inputmode="decimal" autocomplete="off" oninput="majApercu()">
+    </div>
+    <div class="fld" id="blocPrix">
+      <label for="gPrix">Prix d'une part (€)</label>
+      <input id="gPrix" inputmode="decimal" autocomplete="off" oninput="majApercu()">
+    </div>
+    <div class="fld" id="blocFrais">
+      <label for="gFrais">Frais de courtage (€, facultatif)</label>
+      <input id="gFrais" inputmode="decimal" autocomplete="off" oninput="majApercu()">
+    </div>
+    <div class="apercu" id="gApercu"></div>
+    <button class="btn primary" id="gBtn" onclick="enregistrerOperation()">Enregistrer</button>
+    <div class="flash" id="gFlash"></div>
+    <div id="gSecours"></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>Modifier le plan</summary>
+      <p class="hint" style="margin-top:8px">Répartition cible, montants prévus, nombre de versements, taux des livrets.</p>
+      <div class="fld"><textarea id="gPlan" spellcheck="false"></textarea></div>
+      <button class="btn ghost" onclick="enregistrerTexte('plan.txt','gPlan','Mise a jour du plan')">Enregistrer le plan</button>
+      <div class="flash" id="gPlanFlash"></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>Corriger le journal</summary>
+      <p class="hint" style="margin-top:8px">Le journal complet, modifiable à la main pour corriger ou supprimer une ligne.</p>
+      <div class="fld"><textarea id="gJournal" spellcheck="false"></textarea></div>
+      <button class="btn ghost" onclick="enregistrerTexte('apports.csv','gJournal','Correction du journal')">Enregistrer le journal</button>
+      <div class="flash" id="gJournalFlash"></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>Jeton GitHub</h2>
+    <p class="hint">Jeton à accès limité au dépôt portefeuille-2 (Contents : lecture et écriture). Il reste sur cet appareil uniquement.</p>
+    <div id="gJetonEtat" class="small"></div>
+    <div class="fld"><input id="gJeton" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+    <button class="btn ghost" onclick="enregistrerJeton()">Enregistrer le jeton</button>
+    <button class="btn danger" onclick="oublierJeton()">Oublier le jeton</button>
+    <div class="flash" id="gJetonFlash"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+// =============================================================================
+//  CONFIGURATION
+// =============================================================================
+const DEPOT     = "EspaceNeutre/portefeuille-2";
+const BRANCHE   = "main";
+const API       = "https://api.github.com/repos/" + DEPOT + "/contents/";
+const CLE_JETON = "gh_token_portefeuille_2";
+const MON_PROXY = "https://flat-bread-4d06.passerelle-cloudflare.workers.dev/?url=";
+const PROXIES_SECOURS = [
+  {u:"https://api.codetabs.com/v1/proxy/?quest=", enc:true},
+  {u:"https://api.allorigins.win/raw?url=",       enc:true}
+];
+
+// type : titre (cote), livret (1 part = 1 EUR), especes (1 part = 1 EUR)
+const SUPPORTS = {
+  "C3M":      {nom:"Obligations d'État 0-6 mois", detail:"Amundi C3M · Euronext Paris",
+               type:"titre", symbole:"C3M.PA", poche:"securite", couleur:"#30a46c"},
+  "IWDA":     {nom:"Actions mondiales", detail:"iShares Core MSCI World · Euronext Amsterdam",
+               type:"titre", symbole:"IWDA.AS", poche:"croissance", couleur:"#bf5af2"},
+  "ESPECES":  {nom:"Espèces du compte-titres", detail:"En attente d'investissement",
+               type:"especes", poche:"securite", couleur:"#64d2ff"},
+  "LIVRET-A": {nom:"Livret A", detail:"Garanti par l'État", type:"livret", poche:"securite", couleur:"#ffd60a"},
+  "LDDS":     {nom:"LDDS", detail:"Garanti par l'État", type:"livret", poche:"securite", couleur:"#ff9f0a"}
+};
+const ORDRE   = ["C3M","IWDA","ESPECES","LIVRET-A","LDDS"];
+const SECTION = { titre:"Compte-titres", especes:"Especes", livret:"Livrets" };
+
+// =============================================================================
+//  ETAT GLOBAL
+// =============================================================================
+let MVTS = [];          // mouvements tries par date
+let ERREURS = [];       // lignes illisibles du journal
+let PLAN = { cible:65, prevu:{}, versements:{}, depots:0, taux:{} };
+let TXT_JOURNAL = "", TXT_PLAN = "";
+let COURS = {};         // symbole -> {price, prev, dates[], closes[]}
+let ECHECS_COURS = [];
+
+// =============================================================================
+//  OUTILS
+// =============================================================================
+function aujourdhui(){ return new Date().toISOString().slice(0,10); }
+function eur(v, dec){
+  const d = (dec==null) ? (Math.abs(v) < 1000 ? 2 : 0) : dec;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d, maximumFractionDigits:d}) + " €";
+}
+function signe(v){ return (v>=0 ? "+" : "") ; }
+function eurS(v){ return signe(v) + eur(v); }
+function pctS(v){ return (v>=0?"+":"") + v.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}) + " %"; }
+function pct0(v){ return v.toLocaleString("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1}) + " %"; }
+function cls(v){ return v>=0 ? "up" : "down"; }
+function dateFr(s){ return s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function nombreFr(s){
+  if(s==null) return null;
+  const t = String(s).trim().replace(/\s/g,"").replace(",",".");
+  if(t==="") return null;
+  const v = Number(t);
+  return isFinite(v) ? v : null;
+}
+function nombreCsv(v){
+  return String(Math.round(v*1e6)/1e6);
+}
+
+// =============================================================================
+//  LECTURE DU PLAN
+// =============================================================================
+function lireTaux(txt){
+  const liste = [];
+  String(txt).split("+").forEach(function(m){
+    const p = m.trim().split(/\s+/);
+    if(p.length===2 && /^\d{4}-\d{2}-\d{2}$/.test(p[0])){
+      const t = nombreFr(p[1]);
+      if(t!=null) liste.push({d:p[0], t:t});
+    }
+  });
+  return liste.sort(function(a,b){ return a.d<b.d ? -1 : 1; });
+}
+function parserPlan(txt){
+  const p = { cible:65, prevu:{}, versements:{}, depots:0, taux:{} };
+  txt.split(/\r?\n/).forEach(function(l){
+    l = l.trim();
+    if(!l || l[0]==="#") return;
+    const i = l.indexOf("=");
+    if(i<0) return;
+    const cle = l.slice(0,i).trim().split(/\s+/);
+    const val = l.slice(i+1).trim();
+    if(cle[0]==="cible_securite"){ const v=nombreFr(val); if(v!=null && v>=0 && v<=100) p.cible=v; }
+    else if(cle[0]==="depots_bancaires"){ const v=nombreFr(val); if(v!=null) p.depots=v; }
+    else if(cle[0]==="prevu" && cle[1]){ const v=nombreFr(val); if(v!=null) p.prevu[cle[1]]=v; }
+    else if(cle[0]==="versements" && cle[1]){ const v=nombreFr(val); if(v!=null) p.versements[cle[1]]=v; }
+    else if(cle[0]==="taux" && cle[1]){ p.taux[cle[1]] = lireTaux(val); }
+  });
+  return p;
+}
+function tauxA(cle, d){
+  const l = PLAN.taux[cle] || [];
+  let t = 0;
+  for(let i=0;i<l.length;i++){ if(l[i].d<=d) t=l[i].t; }
+  if(!t && l.length) t = l[0].t;
+  return t;
+}
+
+// =============================================================================
+//  LECTURE DU JOURNAL
+// =============================================================================
+function parserJournal(txt){
+  const mv = [], err = [];
+  txt.split(/\r?\n/).forEach(function(brut, n){
+    const l = brut.trim();
+    if(!l || l[0]==="#") return;
+    const c = l.split(";").map(function(x){ return x.trim(); });
+    const d = c[0], cle = (c[1]||"").toUpperCase();
+    const q = nombreFr(c[2]), p = nombreFr(c[3]), f = nombreFr(c[4]);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || !SUPPORTS[cle] || q===null || q===0){
+      err.push("ligne "+(n+1)+" : "+l); return;
+    }
+    const s = SUPPORTS[cle];
+    if(s.type==="titre" && (p===null || p<=0)){ err.push("ligne "+(n+1)+" (prix manquant) : "+l); return; }
+    mv.push({d:d, cle:cle, q:q, p:(p===null ? 1 : p), f:(f||0), n:n});
+  });
+  mv.sort(function(a,b){ return a.d<b.d ? -1 : a.d>b.d ? 1 : a.n-b.n; });
+  return {mv:mv, err:err};
+}
+
+// Etat du portefeuille a la date D incluse.
+function etatA(D){
+  const e = { qte:{}, cout:{}, solde:{}, especes:0, apports:0, realise:0, interets:0, nbAchats:{} };
+  MVTS.forEach(function(m){
+    if(m.d > D) return;
+    const s = SUPPORTS[m.cle];
+    if(s.type==="titre"){
+      const q0 = e.qte[m.cle]||0, c0 = e.cout[m.cle]||0;
+      if(m.q > 0){
+        e.qte[m.cle]  = q0 + m.q;
+        e.cout[m.cle] = c0 + m.q*m.p + m.f;
+        e.nbAchats[m.cle] = (e.nbAchats[m.cle]||0) + 1;
+      } else {
+        const pru = q0>0 ? c0/q0 : 0;
+        const vendu = Math.min(-m.q, q0);
+        e.qte[m.cle]  = q0 + m.q;
+        e.cout[m.cle] = c0 - pru*vendu;
+        e.realise += vendu*m.p - m.f - pru*vendu;
+      }
+      e.especes -= m.q*m.p + m.f;
+    } else if(s.type==="especes"){
+      e.especes += m.q;
+      e.apports += m.q;
+    } else {
+      e.solde[m.cle] = (e.solde[m.cle]||0) + m.q;
+      if(m.p===0) e.interets += m.q; else e.apports += m.q;
+    }
+  });
+  return e;
+}
+
+// Interets des livrets acquis depuis le 1er janvier, par quinzaine ecoulee.
+// Versement : compte a partir de la quinzaine suivante. Retrait : sort des la
+// quinzaine qui le contient.
+function interetsCourus(cle, D){
+  const an = D.slice(0,4);
+  const debuts = [];
+  for(let m=1;m<=12;m++){
+    const mm = (m<10?"0":"")+m;
+    debuts.push(an+"-"+mm+"-01", an+"-"+mm+"-16");
+  }
+  debuts.push((Number(an)+1)+"-01-01");
+  let tot = 0;
+  for(let i=0;i<24;i++){
+    const deb = debuts[i], fin = debuts[i+1];
+    if(fin > D) break;                       // quinzaine pas encore terminee
+    let solde = 0;
+    MVTS.forEach(function(m){
+      if(m.cle!==cle) return;
+      if(m.q > 0 && m.d < deb) solde += m.q;
+      if(m.q < 0 && m.d < fin) solde += m.q;
+    });
+    if(solde > 0) tot += solde * tauxA(cle, deb) / 100 / 24;
+  }
+  return Math.round(tot*100)/100;
+}
+
+// =============================================================================
+//  COURS (Yahoo, par le relais)
+// =============================================================================
+async function fetchYahoo(symbole){
+  const bases = ["https://query1.finance.yahoo.com/v8/finance/chart/",
+                 "https://query2.finance.yahoo.com/v8/finance/chart/"];
+  const proxies = [{u:MON_PROXY, enc:true}].concat(PROXIES_SECOURS);
+  let derniere = null;
+  for(const base of bases){
+    const yurl = base + symbole + "?range=2y&interval=1d";
+    for(const px of proxies){
+      const cible = px.u + (px.enc ? encodeURIComponent(yurl) : yurl);
+      const ctl = new AbortController();
+      const minuteur = setTimeout(function(){ ctl.abort(); }, 4000);
+      try{
+        const r = await fetch(cible, {signal:ctl.signal, cache:"no-store"});
+        clearTimeout(minuteur);
+        if(!r.ok){ derniere = new Error("HTTP "+r.status); continue; }
+        const j = await r.json();
+        const res = j && j.chart && j.chart.result && j.chart.result[0];
+        if(!res){ derniere = new Error("réponse vide"); continue; }
+        const meta = res.meta, ts = res.timestamp || [];
+        const cl = (res.indicators && res.indicators.quote && res.indicators.quote[0].close) || [];
+        const off = (meta.gmtoffset||0)*1000;
+        const dates = [], closes = [];
+        for(let i=0;i<ts.length;i++){
+          if(cl[i]!=null){ dates.push(new Date(ts[i]*1000+off).toISOString().slice(0,10)); closes.push(cl[i]); }
+        }
+        if(!closes.length){ derniere = new Error("aucune clôture"); continue; }
+        const price = (meta.regularMarketPrice!=null) ? meta.regularMarketPrice : closes[closes.length-1];
+        const jourCours = new Date(((meta.regularMarketTime||ts[ts.length-1])*1000)+off).toISOString().slice(0,10);
+        let prev = null;
+        for(let i=dates.length-1;i>=0;i--){ if(dates[i] < jourCours){ prev = closes[i]; break; } }
+        return {price:price, prev:prev, jour:jourCours, dates:dates, closes:closes};
+      }catch(e){
+        clearTimeout(minuteur);
+        derniere = e;
+      }
+    }
+  }
+  throw derniere || new Error("cours indisponible");
+}
+function coursA(symbole, d){
+  const c = COURS[symbole];
+  if(!c) return null;
+  let v = null;
+  for(let i=0;i<c.dates.length;i++){ if(c.dates[i]<=d) v=c.closes[i]; else break; }
+  return v;
+}
+function prixActuel(cle, e){
+  const c = COURS[SUPPORTS[cle].symbole];
+  if(c) return c.price;
+  const q = e.qte[cle]||0;
+  return q>0 ? e.cout[cle]/q : 0;            // repli : prix de revient
+}
+
+// =============================================================================
+//  CALCUL DE LA SITUATION
+// =============================================================================
+function situation(){
+  const D = aujourdhui();
+  const e = etatA(D);
+  const lignes = {};
+  let total = 0, secu = 0, crois = 0, jour = 0, latente = 0;
+  ORDRE.forEach(function(cle){
+    const s = SUPPORTS[cle];
+    let v = 0, l = {cle:cle};
+    if(s.type==="titre"){
+      const q = e.qte[cle]||0;
+      const px = prixActuel(cle, e);
+      const c = COURS[s.symbole];
+      v = q*px;
+      l.q = q; l.px = px; l.cout = e.cout[cle]||0; l.pru = q>0 ? l.cout/q : 0;
+      l.pv = v - l.cout; l.coteOk = !!c;
+      l.jour = (c && c.prev!=null) ? q*(c.price-c.prev) : 0;
+      l.jourPct = (c && c.prev) ? (c.price/c.prev-1)*100 : null;
+      jour += l.jour; latente += l.pv;
+    } else if(s.type==="especes"){
+      v = e.especes;
+    } else {
+      l.solde = e.solde[cle]||0;
+      l.courus = interetsCourus(cle, D);
+      l.taux = tauxA(cle, D);
+      v = l.solde + l.courus;
+    }
+    l.v = v;
+    lignes[cle] = l;
+    total += v;
+    if(s.poche==="croissance") crois += v; else secu += v;
+  });
+  let courus = 0;
+  ["LIVRET-A","LDDS"].forEach(function(k){ courus += lignes[k].courus; });
+  const gain = total - e.apports;
+  return {D:D, e:e, lignes:lignes, total:total, secu:secu, crois:crois, jour:jour,
+          latente:latente, courus:courus, gain:gain};
+}
+
+// =============================================================================
+//  AFFICHAGE
+// =============================================================================
+function afficher(){
+  const S = situation();
+  afficherAlertes();
+  afficherSynthese(S);
+  afficherRepartition(S);
+  afficherPlan(S);
+  afficherLignes(S);
+  dessinerCourbe();
+  afficherJournal();
+}
+
+function afficherAlertes(){
+  const el = document.getElementById("alertes");
+  let h = "";
+  if(ERREURS.length){
+    h += '<div class="alerte">Lignes du journal ignorées :<br>' + ERREURS.map(esc).join("<br>") + '</div>';
+  }
+  if(ECHECS_COURS.length){
+    h += '<div class="alerte">Cours indisponible pour ' + ECHECS_COURS.join(", ")
+      + ' : la valeur affichée repose sur le prix d’achat.</div>';
+  }
+  el.innerHTML = h;
+}
+
+function afficherSynthese(S){
+  const el = document.getElementById("synth");
+  let meta = "";
+  meta += 'Sommes apportées : ' + eur(S.e.apports) + '<br>';
+  meta += 'Gain depuis le début : <span class="'+cls(S.gain)+'">' + eurS(S.gain) + '</span>';
+  if(S.e.apports>0) meta += ' <span class="'+cls(S.gain)+'">(' + pctS(S.gain/S.e.apports*100) + ')</span>';
+  if(S.jour) meta += '<br>Variation du jour : <span class="'+cls(S.jour)+'">' + eurS(S.jour) + '</span>';
+  if(S.e.especes > 1) meta += '<br>Dont ' + eur(S.e.especes) + ' en attente d’investissement';
+  el.innerHTML = '<div class="lbl">Patrimoine suivi</div><div class="big">' + eur(S.total, 0) + '</div>'
+               + '<div class="meta">' + meta + '</div>';
+}
+
+function afficherRepartition(S){
+  const el = document.getElementById("repartition");
+  if(S.total <= 0){ el.innerHTML = '<p class="hint">Aucun avoir enregistré.</p>'; return; }
+  const ps = S.secu/S.total*100, pc = S.crois/S.total*100;
+  const cible = PLAN.cible;
+  let h = '';
+  h += '<div class="bar"><div class="s" style="width:'+ps.toFixed(2)+'%"></div><div class="c" style="width:'+pc.toFixed(2)+'%"></div>'
+     + '<div class="tgt" style="left:calc('+cible+'% - 1px)"></div></div>';
+  h += '<div class="ln"><span class="l"><span class="dot" style="background:#30a46c"></span>Sécurité</span><b>'
+     + eur(S.secu,0) + ' · ' + pct0(ps) + '</b></div>';
+  h += '<div class="ln"><span class="l"><span class="dot" style="background:#bf5af2"></span>Actions</span><b>'
+     + eur(S.crois,0) + ' · ' + pct0(pc) + '</b></div>';
+  h += '<div class="small">Cible : ' + cible + ' % en sécurité, ' + (100-cible) + ' % en actions (trait blanc). '
+     + 'La sécurité comprend les livrets, les obligations d’État et les espèces du compte-titres.</div>';
+  // Ecart a la cible, seulement une fois le plan engage
+  const ecart = S.crois - S.total*(100-cible)/100;
+  // Pendant l achat etale, l ecart est voulu : on ne le signale qu une fois
+  // tous les versements faits ou le montant prevu atteint.
+  const nv = PLAN.versements["IWDA"] || 0;
+  const engage = (S.e.qte["IWDA"]||0) > 0 &&
+                 ((nv && (S.e.nbAchats["IWDA"]||0) >= nv) || (S.e.cout["IWDA"]||0) >= (PLAN.prevu["IWDA"]||0));
+  if(engage && Math.abs(ecart) > S.total*0.02){
+    h += '<div class="small" style="color:#ffd479">Écart à la cible : ' + (ecart>0 ? 'actions en excès de ' : 'actions en retard de ')
+       + eur(Math.abs(ecart),0) + '.</div>';
+  }
+  if(PLAN.depots > 0){
+    const tot2 = S.total + PLAN.depots;
+    h += '<div class="small">Les comptes courants ne sont pas suivis ici (environ ' + eur(PLAN.depots,0)
+       + ' prévus). En les comptant, la sécurité représenterait environ ' + pct0((S.secu+PLAN.depots)/tot2*100) + ' du total.</div>';
+  }
+  el.innerHTML = h;
+}
+
+function afficherPlan(S){
+  const el = document.getElementById("plan");
+  let h = '', resteTot = 0;
+  ["C3M","IWDA"].forEach(function(cle){
+    const s = SUPPORTS[cle];
+    const prevu = PLAN.prevu[cle] || 0;
+    const investi = S.e.cout[cle] || 0;
+    const reste = Math.max(0, prevu - investi);
+    resteTot += reste;
+    const p = prevu>0 ? Math.min(100, investi/prevu*100) : 0;
+    h += '<div style="margin-top:'+(h?'14px':'0')+'"><div class="ln"><span class="l"><span class="dot" style="background:'+s.couleur+'"></span><b style="color:#e5e5ea">'
+       + esc(s.nom) + '</b></span><b>' + pct0(p) + '</b></div>';
+    h += '<div class="prog"><div style="width:'+p.toFixed(1)+'%;background:'+s.couleur+'"></div></div>';
+    h += '<div class="ln"><span class="l">Prévu</span><b>' + eur(prevu,0) + '</b></div>';
+    h += '<div class="ln"><span class="l">Investi</span><b>' + eur(investi,0) + '</b></div>';
+    h += '<div class="ln"><span class="l">Reste à investir</span><b>' + eur(reste,0) + '</b></div>';
+    const nv = PLAN.versements[cle];
+    if(nv){
+      const fait = S.e.nbAchats[cle] || 0;
+      h += '<div class="ln"><span class="l">Versements</span><b>' + Math.min(fait,nv) + ' sur ' + nv + '</b></div>';
+      if(reste > 0 && fait < nv){
+        h += '<div class="ln"><span class="l">Prochain versement conseillé</span><b>' + eur(reste/(nv-fait),0) + '</b></div>';
+      }
+      const dates = MVTS.filter(function(m){ return m.cle===cle && m.q>0; }).map(function(m){ return dateFr(m.d); });
+      if(dates.length) h += '<div class="small">Achats : ' + dates.join(", ") + '</div>';
+    }
+    h += '</div>';
+  });
+  h += '<div class="small" style="margin-top:12px">Espèces disponibles sur le compte-titres : ' + eur(S.e.especes,0)
+     + ' · reste à investir au total : ' + eur(resteTot,0) + '.</div>';
+  el.innerHTML = h;
+}
+
+function afficherLignes(S){
+  const el = document.getElementById("lignes");
+  let h = '';
+  ORDRE.forEach(function(cle){
+    const s = SUPPORTS[cle], l = S.lignes[cle];
+    if(s.type==="especes" && Math.abs(l.v) < 1) return;
+    if(s.type==="titre" && !l.q && !PLAN.prevu[cle]) return;
+    h += '<div class="row"><div class="top"><span class="nm"><span class="dot" style="background:'+s.couleur+'"></span>'
+       + esc(s.nom) + '</span><span class="val">' + eur(l.v,0) + '</span></div><div class="sub">' + esc(s.detail);
+    if(s.type==="titre"){
+      if(l.q){
+        h += '<br>' + l.q.toLocaleString("fr-FR") + ' parts × ' + eur(l.px,2) + (l.coteOk ? '' : ' (prix d’achat)')
+           + ' · prix de revient ' + eur(l.pru,2);
+        h += '<br>Plus-value latente : <span class="'+cls(l.pv)+'">' + eurS(l.pv)
+           + (l.cout>0 ? ' (' + pctS(l.pv/l.cout*100) + ')' : '') + '</span>';
+        if(l.jourPct!=null) h += ' · jour : <span class="'+cls(l.jour)+'">' + pctS(l.jourPct) + '</span>';
+      } else {
+        h += '<br>Pas encore acheté' + (l.coteOk ? ' · cours actuel ' + eur(l.px,2) : '');
+      }
+    } else if(s.type==="livret"){
+      h += '<br>Solde ' + eur(l.solde,2) + ' · intérêts acquis cette année ' + eur(l.courus,2)
+         + ' · taux ' + l.taux.toLocaleString("fr-FR") + ' %';
+    }
+    h += '</div></div>';
+  });
+  if(S.e.realise) h += '<div class="small">Plus-values réalisées depuis le début : <span class="'+cls(S.e.realise)+'">' + eurS(S.e.realise) + '</span></div>';
+  el.innerHTML = h;
+}
+
+function libelle(m){
+  const s = SUPPORTS[m.cle];
+  if(s.type==="titre"){
+    const q = Math.abs(m.q).toLocaleString("fr-FR");
+    return (m.q>0 ? "Achat " : "Vente ") + q + " parts " + s.nom + " à " + eur(m.p,2);
+  }
+  if(s.type==="especes") return m.q>0 ? "Virement vers le compte-titres" : "Virement depuis le compte-titres";
+  if(m.p===0) return "Intérêts " + s.nom;
+  return (m.q>0 ? "Versement " : "Retrait ") + s.nom;
+}
+let JOURNAL_TOUT = false;
+function afficherJournal(){
+  const el = document.getElementById("journal");
+  if(!MVTS.length){ el.innerHTML = '<p class="hint">Aucun mouvement.</p>'; return; }
+  const l = MVTS.slice().reverse();
+  const vus = JOURNAL_TOUT ? l : l.slice(0,15);
+  let h = vus.map(function(m){
+    const s = SUPPORTS[m.cle];
+    const mt = s.type==="titre" ? Math.abs(m.q*m.p) : Math.abs(m.q);
+    const sgn = (s.type==="titre") ? "" : (m.q>0 ? "+" : "−");
+    return '<div class="jr"><span class="d">'+dateFr(m.d)+'</span><span class="t">'+esc(libelle(m))
+         + (m.f ? ' <span class="muted">(frais '+eur(m.f,2)+')</span>' : '') + '</span><span class="m">'+sgn+eur(mt,0)+'</span></div>';
+  }).join("");
+  if(l.length > 15){
+    h += '<button class="btn ghost" onclick="JOURNAL_TOUT=!JOURNAL_TOUT;afficherJournal()">'
+       + (JOURNAL_TOUT ? 'Réduire' : 'Voir les ' + l.length + ' mouvements') + '</button>';
+  }
+  el.innerHTML = h;
+}
+
+// --- Courbe : valeur et sommes apportees, depuis le premier mouvement --------
+function serieCourbe(){
+  if(!MVTS.length) return [];
+  const debut = MVTS[0].d, fin = aujourdhui();
+  const jours = {};
+  jours[debut] = 1; jours[fin] = 1;
+  MVTS.forEach(function(m){ if(m.d <= fin) jours[m.d] = 1; });
+  Object.keys(COURS).forEach(function(sym){
+    COURS[sym].dates.forEach(function(d){ if(d>=debut && d<=fin) jours[d]=1; });
+  });
+  return Object.keys(jours).sort().map(function(d){
+    const e = etatA(d);
+    let v = e.especes;
+    Object.keys(e.solde).forEach(function(k){ v += e.solde[k]; });
+    ["C3M","IWDA"].forEach(function(cle){
+      const q = e.qte[cle]||0;
+      if(!q) return;
+      let px = coursA(SUPPORTS[cle].symbole, d);
+      if(px==null) px = e.cout[cle]/q;
+      v += q*px;
+    });
+    return {d:d, v:v, a:e.apports};
+  });
+}
+function dessinerCourbe(){
+  const svg = document.getElementById("courbe");
+  const pts = serieCourbe();
+  const ro = document.getElementById("readout");
+  if(pts.length < 2){ svg.innerHTML = ""; ro.textContent = "La courbe apparaîtra après quelques jours de suivi."; return; }
+  const W = 360, H = 190, m = 8;
+  let lo = Infinity, hi = -Infinity;
+  pts.forEach(function(p){ lo=Math.min(lo,p.v,p.a); hi=Math.max(hi,p.v,p.a); });
+  if(hi-lo < 1){ hi += 1; lo -= 1; }
+  const pad = (hi-lo)*0.08; lo -= pad; hi += pad;
+  const t0 = Date.parse(pts[0].d), t1 = Date.parse(pts[pts.length-1].d);
+  const X = function(d){ return m + (Date.parse(d)-t0)/((t1-t0)||1)*(W-2*m); };
+  const Y = function(v){ return H - m - (v-lo)/(hi-lo)*(H-2*m); };
+  const chemin = function(k){ return pts.map(function(p,i){ return (i?"L":"M")+X(p.d).toFixed(1)+","+Y(p[k]).toFixed(1); }).join(""); };
+  svg.innerHTML =
+      '<path d="'+chemin("a")+'" fill="none" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>'
+    + '<path d="'+chemin("v")+'" fill="none" stroke="#64d2ff" stroke-width="2" vector-effect="non-scaling-stroke"/>'
+    + '<line id="curseur" x1="0" x2="0" y1="0" y2="'+H+'" stroke="#fff" stroke-width="1" opacity="0" vector-effect="non-scaling-stroke"/>';
+  const lire = function(ev){
+    const r = svg.getBoundingClientRect();
+    const t = (ev.touches && ev.touches[0]) ? ev.touches[0] : ev;
+    const x = (t.clientX - r.left)/r.width*W;
+    let best = pts[0], bd = Infinity;
+    pts.forEach(function(p){ const dd=Math.abs(X(p.d)-x); if(dd<bd){ bd=dd; best=p; } });
+    const c = document.getElementById("curseur");
+    c.setAttribute("x1", X(best.d)); c.setAttribute("x2", X(best.d)); c.setAttribute("opacity", ".5");
+    ro.innerHTML = '<div class="v">' + eur(best.v,0) + '</div>' + dateFr(best.d) + ' · apportés ' + eur(best.a,0);
+    if(ev.cancelable) ev.preventDefault();
+  };
+  svg.onmousemove = lire; svg.ontouchstart = lire; svg.ontouchmove = lire;
+  const der = pts[pts.length-1];
+  ro.innerHTML = '<div class="v">' + eur(der.v,0) + '</div>' + dateFr(pts[0].d) + ' → ' + dateFr(der.d);
+}
+
+// =============================================================================
+//  CHARGEMENT
+// =============================================================================
+async function lireFichierSite(nom){
+  const r = await fetch(nom + "?t=" + Date.now(), {cache:"no-store"});
+  if(!r.ok) throw new Error(nom + " : HTTP " + r.status);
+  return await r.text();
+}
+function appliquerTextes(journal, plan){
+  if(plan!=null){ TXT_PLAN = plan; PLAN = parserPlan(plan); }
+  if(journal!=null){ TXT_JOURNAL = journal; const r = parserJournal(journal); MVTS = r.mv; ERREURS = r.err; }
+}
+async function toutCharger(){
+  const maj = document.getElementById("maj");
+  maj.className = "maj"; maj.textContent = "Chargement…";
+  try{
+    const res = await Promise.all([lireFichierSite("apports.csv"), lireFichierSite("plan.txt")]);
+    appliquerTextes(res[0], res[1]);
+  }catch(e){
+    maj.className = "maj ko"; maj.textContent = "Lecture du journal impossible : " + e.message;
+    return;
+  }
+  afficher();
+  remplirGestion();
+  ECHECS_COURS = [];
+  const symboles = ["C3M","IWDA"].map(function(k){ return SUPPORTS[k].symbole; });
+  await Promise.all(symboles.map(async function(sym){
+    try{ COURS[sym] = await fetchYahoo(sym); }
+    catch(e){ if(!COURS[sym]) ECHECS_COURS.push(sym); }
+  }));
+  afficher();
+  const jours = Object.keys(COURS).map(function(s){ return COURS[s].jour; }).sort();
+  maj.className = ECHECS_COURS.length ? "maj ko" : "maj";
+  maj.textContent = (jours.length ? "Cours du " + dateFr(jours[jours.length-1]) : "Cours indisponibles")
+                  + " · mis à jour à " + new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+}
+
+// =============================================================================
+//  GESTION
+// =============================================================================
+function showTab(nom){
+  const s = (nom==="situation");
+  document.getElementById("vueSituation").style.display = s ? "" : "none";
+  document.getElementById("vueGestion").style.display   = s ? "none" : "";
+  document.getElementById("tabSituation").className = s ? "on" : "";
+  document.getElementById("tabGestion").className   = s ? "" : "on";
+  if(!s){ remplirGestion(); majJetonEtat(); }
+  window.scrollTo(0,0);
+}
+function flash(id, msg, ko){
+  const el = document.getElementById(id); if(!el) return;
+  el.className = ko ? "flash ko" : "flash";
+  el.textContent = msg;
+}
+function remplirGestion(){
+  const p = document.getElementById("gPlan"), j = document.getElementById("gJournal");
+  if(p && document.activeElement!==p) p.value = TXT_PLAN;
+  if(j && document.activeElement!==j) j.value = TXT_JOURNAL;
+}
+
+// --- Jeton ---
+function lireJeton(){ try{ return localStorage.getItem(CLE_JETON) || ""; }catch(e){ return ""; } }
+function enregistrerJeton(){
+  const v = document.getElementById("gJeton").value.trim();
+  if(!v) return flash("gJetonFlash","Colle le jeton avant d’enregistrer.",true);
+  try{ localStorage.setItem(CLE_JETON, v); }catch(e){ return flash("gJetonFlash","Stockage local refusé.",true); }
+  document.getElementById("gJeton").value = "";
+  majJetonEtat(); flash("gJetonFlash","Jeton enregistré sur cet appareil.");
+}
+function oublierJeton(){
+  if(!confirm("Oublier le jeton sur cet appareil ?")) return;
+  try{ localStorage.removeItem(CLE_JETON); }catch(e){}
+  majJetonEtat(); flash("gJetonFlash","Jeton effacé.");
+}
+function majJetonEtat(){
+  const el = document.getElementById("gJetonEtat");
+  const j = lireJeton();
+  el.innerHTML = j ? '<span class="up">Jeton enregistré (se termine par '+esc(j.slice(-4))+').</span>'
+                   : '<span style="color:#ff9f0a">Aucun jeton : l’enregistrement est impossible.</span>';
+}
+
+// --- API GitHub ---
+function b64encode(s){
+  const o = new TextEncoder().encode(s);
+  let bin = ""; for(let i=0;i<o.length;i++) bin += String.fromCharCode(o[i]);
+  return btoa(bin);
+}
+function b64decode(b){
+  const bin = atob(String(b).replace(/\s/g,""));
+  const o = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) o[i] = bin.charCodeAt(i);
+  return new TextDecoder("utf-8").decode(o);
+}
+async function ghFetch(url, jeton, opts){
+  const o = opts || {};
+  o.headers = Object.assign({"Authorization":"Bearer "+jeton, "Accept":"application/vnd.github+json",
+                             "X-GitHub-Api-Version":"2022-11-28"}, o.headers||{});
+  o.cache = "no-store";
+  const r = await fetch(url, o);
+  let j = null; try{ j = await r.json(); }catch(e){}
+  if(!r.ok){
+    throw new Error(r.status===401 ? "jeton refusé ou expiré."
+                  : r.status===403 ? "accès refusé : vérifie la portée du jeton."
+                  : r.status===404 ? "fichier ou dépôt introuvable avec ce jeton."
+                  : r.status===409 ? "le fichier a changé entre-temps, réessaie."
+                  : ((j && j.message) || ("HTTP "+r.status)));
+  }
+  return j;
+}
+// Lit le fichier dans le depot, applique transformer(ancien) et committe.
+async function modifierFichier(chemin, transformer, message){
+  const jeton = lireJeton();
+  if(!jeton) throw new Error("enregistre d’abord un jeton GitHub, en bas de cet onglet.");
+  const url = API + chemin;
+  const cur = await ghFetch(url + "?ref=" + BRANCHE, jeton);
+  const ancien = b64decode(cur.content);
+  const nouveau = transformer(ancien);
+  if(nouveau===null) return null;
+  await ghFetch(url, jeton, {method:"PUT", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({message:message, content:b64encode(nouveau), sha:cur.sha, branch:BRANCHE})});
+  return nouveau;
+}
+
+// Insere la ligne dans sa section, a sa place chronologique.
+function insererLigne(texte, ligne, date, section){
+  const L = texte.replace(/\s+$/,"").split(/\r?\n/);
+  const re = new RegExp("^#\\s*-+\\s*" + section + "\\b", "i");
+  let i0 = L.findIndex(function(l){ return re.test(l.trim()); });
+  if(i0 < 0){ L.push("", "# --- " + section, ligne); return L.join("\n") + "\n"; }
+  let i1 = L.length;
+  for(let i=i0+1;i<L.length;i++){ if(/^#\s*-{3}/.test(L[i].trim())){ i1 = i; break; } }
+  let pos = -1, dernier = i0;
+  for(let i=i0+1;i<i1;i++){
+    const t = L[i].trim();
+    if(!t || t[0]==="#") continue;
+    dernier = i;
+    if(pos<0 && t.slice(0,10) > date) pos = i;
+  }
+  if(pos < 0) pos = dernier + 1;
+  L.splice(pos, 0, ligne);
+  return L.join("\n") + "\n";
+}
+
+// --- Formulaire ---
+const OPS = {
+  achat:  {types:["titre"],   qte:"Nombre de parts", prix:true,  frais:true},
+  vente:  {types:["titre"],   qte:"Nombre de parts", prix:true,  frais:true},
+  virIn:  {types:["especes"], qte:"Montant (€)",     prix:false, frais:false},
+  virOut: {types:["especes"], qte:"Montant (€)",     prix:false, frais:false},
+  livIn:  {types:["livret"],  qte:"Montant (€)",     prix:false, frais:false},
+  livOut: {types:["livret"],  qte:"Montant (€)",     prix:false, frais:false},
+  livInt: {types:["livret"],  qte:"Montant des intérêts (€)", prix:false, frais:false}
+};
+function majFormulaire(){
+  const op = OPS[document.getElementById("gOp").value];
+  const sel = document.getElementById("gSupport");
+  const avant = sel.value;
+  sel.innerHTML = ORDRE.filter(function(k){ return op.types.indexOf(SUPPORTS[k].type)>=0; })
+    .map(function(k){ return '<option value="'+k+'">'+esc(SUPPORTS[k].nom)+'</option>'; }).join("");
+  if([].some.call(sel.options, function(o){ return o.value===avant; })) sel.value = avant;
+  document.getElementById("blocSupport").style.display = (sel.options.length>1) ? "" : "none";
+  document.getElementById("gQteLbl").textContent = op.qte;
+  document.getElementById("blocPrix").style.display  = op.prix ? "" : "none";
+  document.getElementById("blocFrais").style.display = op.frais ? "" : "none";
+  majApercu();
+}
+function construireLigne(){
+  const opNom = document.getElementById("gOp").value, op = OPS[opNom];
+  const cle = document.getElementById("gSupport").value;
+  const d = document.getElementById("gDate").value;
+  const q = nombreFr(document.getElementById("gQte").value);
+  const p = nombreFr(document.getElementById("gPrix").value);
+  const f = nombreFr(document.getElementById("gFrais").value) || 0;
+  if(!SUPPORTS[cle]) return {err:"Choisis un support."};
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return {err:"Date incomplète."};
+  if(q===null || q<=0) return {err:"Quantité ou montant à saisir (nombre positif)."};
+  if(op.prix && (p===null || p<=0)) return {err:"Prix d’une part à saisir."};
+  if(f<0) return {err:"Les frais ne peuvent pas être négatifs."};
+  let qq = q, pp = 1, ff = 0, texte = "";
+  if(opNom==="achat"){ pp=p; ff=f; texte = "Achat de "+q.toLocaleString("fr-FR")+" parts "+SUPPORTS[cle].nom+" à "+eur(p,2)+" = "+eur(q*p,2)+(f?" + "+eur(f,2)+" de frais":""); }
+  if(opNom==="vente"){ qq=-q; pp=p; ff=f; texte = "Vente de "+q.toLocaleString("fr-FR")+" parts "+SUPPORTS[cle].nom+" à "+eur(p,2)+" = "+eur(q*p,2)+(f?" − "+eur(f,2)+" de frais":""); }
+  if(opNom==="virIn"){ texte = "Virement de "+eur(q,2)+" vers le compte-titres"; }
+  if(opNom==="virOut"){ qq=-q; texte = "Virement de "+eur(q,2)+" depuis le compte-titres"; }
+  if(opNom==="livIn"){ texte = "Versement de "+eur(q,2)+" sur "+SUPPORTS[cle].nom; }
+  if(opNom==="livOut"){ qq=-q; texte = "Retrait de "+eur(q,2)+" du "+SUPPORTS[cle].nom; }
+  if(opNom==="livInt"){ pp=0; texte = "Intérêts de "+eur(q,2)+" crédités sur "+SUPPORTS[cle].nom; }
+  const ligne = d+";"+cle+";"+nombreCsv(qq)+";"+nombreCsv(pp)+(ff ? ";"+nombreCsv(ff) : "");
+  // Controle des especes avant un achat
+  let avert = "";
+  if(opNom==="achat"){
+    const e = etatA(d);
+    const besoin = q*p + f;
+    if(besoin > e.especes + 0.01) avert = "Attention : espèces disponibles à cette date " + eur(e.especes,2) + ", insuffisantes pour cet achat.";
+  }
+  if(opNom==="vente"){
+    const e = etatA(d);
+    if(q > (e.qte[cle]||0) + 1e-9) avert = "Attention : seulement " + (e.qte[cle]||0).toLocaleString("fr-FR") + " parts détenues à cette date.";
+  }
+  return {ligne:ligne, texte:texte, date:d, section:SECTION[SUPPORTS[cle].type], avert:avert, cle:cle};
+}
+function majApercu(){
+  const el = document.getElementById("gApercu");
+  const r = construireLigne();
+  if(r.err){ el.innerHTML = '<span class="muted">'+esc(r.err)+'</span>'; return; }
+  el.innerHTML = esc(r.texte) + '<br><code>' + esc(r.ligne) + '</code>'
+               + (r.avert ? '<br><span style="color:#ffd479">'+esc(r.avert)+'</span>' : '');
+}
+async function enregistrerOperation(){
+  const r = construireLigne();
+  if(r.err) return flash("gFlash", r.err, true);
+  if(!confirm(r.texte + "\nle " + dateFr(r.date) + (r.avert ? "\n\n" + r.avert : "") + "\n\nEnregistrer dans le journal ?")) return;
+  const btn = document.getElementById("gBtn");
+  btn.disabled = true; flash("gFlash","Enregistrement en cours…");
+  document.getElementById("gSecours").innerHTML = "";
+  try{
+    const nouveau = await modifierFichier("apports.csv", function(ancien){
+      if(ancien.split(/\r?\n/).some(function(l){ return l.trim()===r.ligne; })) return null;
+      return insererLigne(ancien, r.ligne, r.date, r.section);
+    }, "Mouvement " + r.cle + " du " + r.date);
+    if(nouveau===null){ flash("gFlash","Cette ligne est déjà dans le journal.",true); btn.disabled=false; return; }
+    appliquerTextes(nouveau, null);
+    afficher(); remplirGestion();
+    ["gQte","gPrix","gFrais"].forEach(function(id){ document.getElementById(id).value=""; });
+    majApercu();
+    flash("gFlash","Enregistré. La page en tient compte tout de suite ; la mise en ligne du site prend une à deux minutes.");
+  }catch(e){
+    flash("gFlash","Échec : " + e.message, true);
+    document.getElementById("gSecours").innerHTML = '<p class="hint" style="margin-top:8px">Ligne à reporter à la main dans apports.csv si besoin :</p>'
+      + '<div class="apercu"><code>' + esc(r.ligne) + '</code></div>';
+  }
+  btn.disabled = false;
+}
+async function enregistrerTexte(chemin, idZone, message){
+  const idFlash = idZone + "Flash";
+  const txt = document.getElementById(idZone).value.replace(/\s+$/,"") + "\n";
+  if(chemin==="apports.csv"){
+    const r = parserJournal(txt);
+    if(r.err.length && !confirm(r.err.length + " ligne(s) illisible(s) seront ignorées :\n" + r.err.slice(0,5).join("\n") + "\n\nEnregistrer quand même ?")) return;
+  }
+  if(!confirm("Remplacer " + chemin + " dans le dépôt par ce contenu ?")) return;
+  flash(idFlash, "Enregistrement en cours…");
+  try{
+    await modifierFichier(chemin, function(){ return txt; }, message);
+    if(chemin==="plan.txt") appliquerTextes(null, txt); else appliquerTextes(txt, null);
+    afficher();
+    flash(idFlash, "Enregistré.");
+  }catch(e){
+    flash(idFlash, "Échec : " + e.message, true);
+  }
+}
+
+// =============================================================================
+//  DEMARRAGE
+// =============================================================================
+document.getElementById("gDate").value = aujourdhui();
+majFormulaire();
+majJetonEtat();
+toutCharger();
+</script>
+</body>
+</html>
