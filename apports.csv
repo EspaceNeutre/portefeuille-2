@@ -1,0 +1,36 @@
+# =============================================================================
+#  JOURNAL DES MOUVEMENTS  -  rempli par l onglet Gestion de la page
+# =============================================================================
+#
+#  UNE LIGNE PAR MOUVEMENT, separes par des point-virgules :
+#
+#      date ; support ; quantite ; prix ; frais
+#
+#  date      AAAA-MM-JJ
+#  support   C3M, IWDA, ESPECES, LIVRET-A ou LDDS
+#
+#  Titres (C3M, IWDA) :
+#      quantite  nombre de parts, NEGATIVE pour une vente
+#      prix      prix d une part en euros
+#      frais     courtage en euros (facultatif)
+#      Les especes du compte-titres sont debitees ou creditees automatiquement.
+#
+#  Especes du compte-titres (ESPECES) :
+#      quantite  montant en euros, NEGATIF pour un virement sortant
+#      prix      1
+#
+#  Livrets (LIVRET-A, LDDS) :
+#      quantite  montant en euros, NEGATIF pour un retrait
+#      prix      1 pour un versement ou un retrait, 0 pour des interets credites
+#
+#  La virgule decimale est acceptee. Les lignes vides et celles commencant
+#  par # sont ignorees. Ne pas renommer les trois en-tetes de section :
+#  la page s en sert pour ranger chaque nouvelle ligne.
+
+# --- Compte-titres
+
+# --- Especes
+
+# --- Livrets
+2026-12-20;LIVRET-A;26017;1
+2026-12-20;LDDS;13302;1
